@@ -5,6 +5,7 @@ import com.apprendreacoder.model.Contact;
 import com.apprendreacoder.model.Utilisateur;
 import com.apprendreacoder.service.ContactService;
 import com.apprendreacoder.service.UtilisateurService;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -26,18 +27,21 @@ public class ContactController {
     public List<Contact> all() {
         return contactService.findAll();
     }
+
     @GetMapping("/{id}")
     public ResponseEntity<Contact> get(@PathVariable Long id) {
         return contactService.findById(id)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
+
     @GetMapping("/search")
     public List<Contact> search(@RequestParam String q) {
         return contactService.searchByNom(q);
     }
+
     @PostMapping
-    public ResponseEntity<Contact> create(@RequestBody ContactDTO dto) {
+    public ResponseEntity<Contact> create(@Valid @RequestBody ContactDTO dto) {
         Utilisateur owner = utilisateurService.findById(dto.utilisateurId)
                 .orElseThrow(() -> new IllegalArgumentException("Utilisateur introuvable"));
         Contact c = new Contact();
@@ -53,8 +57,9 @@ public class ContactController {
         Contact created = contactService.create(c);
         return ResponseEntity.created(URI.create("/api/contacts/" + created.getId())).body(created);
     }
+
     @PutMapping("/{id}")
-    public ResponseEntity<Contact> update(@PathVariable Long id, @RequestBody ContactDTO dto) {
+    public ResponseEntity<Contact> update(@PathVariable Long id, @Valid @RequestBody ContactDTO dto) {
         return contactService.findById(id)
                 .map(existing -> {
                     existing.setNom(dto.nom);
@@ -68,17 +73,19 @@ public class ContactController {
                     if (dto.utilisateurId != null) {
                         Utilisateur owner = utilisateurService
                                 .findById(dto.utilisateurId)
-                                .orElseThrow(() -> new IllegalArgumentException
-                                        ("Utilisateur introuvable"));
+                                .orElseThrow(() -> new IllegalArgumentException("Utilisateur introuvable"));
                         existing.setUtilisateur(owner);
                     }
                     return ResponseEntity.ok(contactService.update(id, existing));
                 })
                 .orElse(ResponseEntity.notFound().build());
     }
+
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable long id) {
-        if (contactService.findById(id).isEmpty()) return ResponseEntity.notFound().build();
+        if (contactService.findById(id).isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
         contactService.delete(id);
         return ResponseEntity.noContent().build();
     }
