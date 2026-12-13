@@ -35,3 +35,6 @@ build/
 ### Lib JS ###
 frontend/node_modules/
 frontend/dist
+
+src/main/resources/application-*.properties
+!src/main/resources/application-mysql.properties.example
