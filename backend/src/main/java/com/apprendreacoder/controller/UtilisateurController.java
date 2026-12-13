@@ -1,8 +1,10 @@
 package com.apprendreacoder.controller;
 
+import com.apprendreacoder.dto.UtilisateurCreationDTO;
 import com.apprendreacoder.dto.UtilisateurResponseDTO;
 import com.apprendreacoder.model.Utilisateur;
 import com.apprendreacoder.service.UtilisateurService;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -26,8 +28,15 @@ public class UtilisateurController {
     }
 
     @PostMapping
-    public ResponseEntity<UtilisateurResponseDTO> create(@RequestBody Utilisateur u) {
-        Utilisateur created = service.create(u);
+    public ResponseEntity<UtilisateurResponseDTO> create(
+            @Valid @RequestBody UtilisateurCreationDTO dto) {
+        Utilisateur utilisateur = new Utilisateur(
+                dto.nom(),
+                dto.prenom(),
+                dto.email(),
+                dto.motDePasse()
+        );
+        Utilisateur created = service.create(utilisateur);
         return ResponseEntity.created(URI.create("/api/utilisateurs/" + created.getId()))
                 .body(UtilisateurResponseDTO.from(created));
     }
