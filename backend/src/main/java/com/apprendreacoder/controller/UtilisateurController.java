@@ -1,5 +1,6 @@
 package com.apprendreacoder.controller;
 
+import com.apprendreacoder.dto.UtilisateurResponseDTO;
 import com.apprendreacoder.model.Utilisateur;
 import com.apprendreacoder.service.UtilisateurService;
 import org.springframework.http.ResponseEntity;
@@ -18,13 +19,16 @@ public class UtilisateurController {
     }
 
     @GetMapping
-    public List<Utilisateur> all() {
-        return service.findAll();
+    public List<UtilisateurResponseDTO> all() {
+        return service.findAll().stream()
+                .map(UtilisateurResponseDTO::from)
+                .toList();
     }
+
     @PostMapping
-    public ResponseEntity<Utilisateur> create(@RequestBody Utilisateur u) {
+    public ResponseEntity<UtilisateurResponseDTO> create(@RequestBody Utilisateur u) {
         Utilisateur created = service.create(u);
         return ResponseEntity.created(URI.create("/api/utilisateurs/" + created.getId()))
-                .body(created);
+                .body(UtilisateurResponseDTO.from(created));
     }
 }
