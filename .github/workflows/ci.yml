@@ -20,6 +20,15 @@ jobs:
         with:
           distribution: temurin
           java-version: '24'
+          cache: maven
 
       - name: Compiler et tester le projet
         run: mvn -B clean verify -Dspring.profiles.active=h2
+
+      - name: Tests reussis
+        if: success()
+        run: echo "✅ FELICITATIONS ! Tous les tests ont reussi."
+
+      - name: Tests echoues
+        if: failure()
+        run: echo "❌ ECHEC ! La compilation ou les tests ont echoue."
